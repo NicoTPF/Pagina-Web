@@ -1,0 +1,278 @@
+/* ==========================================================================
+   Metro Control · tema para claude.ai  (v0.1)
+   Sala de control ferroviaria: grafito, línea turquesa y nodos de estación.
+
+   Estrategia, de más a menos estable:
+   1. Variables de color de la propia página (--bg-*, --text-*, --border-*,
+      --accent-*). Son triadas HSL sin "hsl()", como las usa claude.ai.
+   2. Selectores estructurales (nav:has(...), a[href^="/chat/"], data-testid).
+   3. Marcas de "enlace activo" (aria-current, data-active, .metro-active).
+   claude.ai cambia a menudo su HTML: si algo deja de aplicarse, el sitio
+   cambió un selector de los puntos 2 o 3.
+   ========================================================================== */
+
+:root {
+  --mc-turquesa: #22d3c1;
+  --mc-turquesa-rgb: 34, 211, 193;
+  --mc-grafito-0: #0b0e10;
+  --mc-grafito-1: #0f1214;
+  --mc-grafito-2: #14171a;
+  --mc-mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+  --mc-ms: 140ms;
+}
+
+/* ---- 1. Paleta: fuerza el modo oscuro grafito en toda la página --------- */
+/* !important porque la página define estas variables en varios niveles
+   (html, body, [data-theme], [data-mode]) y la cascada normal no alcanza. */
+:root,
+body,
+[data-theme],
+[data-mode] {
+  color-scheme: dark !important;
+
+  --bg-000: 210 11% 14% !important;
+  --bg-100: 210 12% 10.5% !important;
+  --bg-200: 210 13% 8.5% !important;
+  --bg-300: 210 12% 16% !important;   /* burbujas y hover: más claro que la página */
+  --bg-400: 210 15% 5% !important;
+  --bg-500: 210 16% 3.5% !important;
+
+  --text-000: 190 20% 96% !important;
+  --text-100: 190 15% 90% !important;
+  --text-200: 200 10% 78% !important;
+  --text-300: 205 9% 68% !important;
+  --text-400: 205 8% 60% !important;
+  --text-500: 205 8% 57% !important;
+
+  --border-100: 175 30% 55% !important;
+  --border-200: 175 28% 50% !important;
+  --border-300: 175 25% 45% !important;
+  --border-400: 175 22% 40% !important;
+
+  --accent-brand: 174 72% 48% !important;
+  --accent-main-000: 174 72% 52% !important;
+  --accent-main-100: 174 72% 48% !important;
+  --accent-main-200: 174 72% 56% !important;
+  --accent-main-900: 174 40% 14% !important;
+
+  /* Texto sobre botones de acento: oscuro, para que el turquesa se lea. */
+  --oncolor-100: 210 16% 5% !important;
+  --oncolor-200: 210 16% 8% !important;
+  --oncolor-300: 210 16% 12% !important;
+}
+
+body {
+  background-color: var(--mc-grafito-2) !important;
+}
+
+::selection {
+  background: rgba(var(--mc-turquesa-rgb), 0.32);
+}
+
+* {
+  scrollbar-color: rgba(var(--mc-turquesa-rgb), 0.35) transparent;
+}
+
+/* ---- Cuadrícula técnica tenue ------------------------------------------- */
+/* Capa fija que no recibe clics. La máscara la deja casi invisible al centro,
+   donde se lee el texto, y más marcada hacia los bordes. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(var(--mc-turquesa-rgb), 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--mc-turquesa-rgb), 0.07) 1px, transparent 1px),
+    linear-gradient(rgba(var(--mc-turquesa-rgb), 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--mc-turquesa-rgb), 0.03) 1px, transparent 1px);
+  background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
+  -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 50%, rgba(0, 0, 0, 0.3), #000);
+  mask-image: radial-gradient(ellipse 75% 70% at 50% 50%, rgba(0, 0, 0, 0.3), #000);
+}
+
+/* ---- 2. Barra lateral: grafito con filo turquesa ------------------------- */
+nav:has(a[href^="/chat/"]) {
+  background: linear-gradient(180deg, #181c20 0%, #101315 100%) !important;
+  border-right: 1px solid rgba(var(--mc-turquesa-rgb), 0.22) !important;
+  box-shadow: inset -1px 0 0 rgba(var(--mc-turquesa-rgb), 0.06);
+}
+
+/* ---- Línea turquesa con nodos de estación junto a cada chat -------------- */
+/* Cada chat dibuja su tramo de línea (::after) y su nodo (::before). Los
+   tramos se solapan unos píxeles para parecer una sola línea continua. Todo
+   queda dentro de la caja del enlace, a la izquierda del título. */
+nav:has(a[href^="/chat/"]) a[href^="/chat/"] {
+  position: relative;
+  padding-left: 36px !important;
+  border-radius: 4px !important;
+}
+
+nav:has(a[href^="/chat/"]) a[href^="/chat/"]::after {
+  content: "";
+  position: absolute;
+  left: 16px;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  background: rgba(var(--mc-turquesa-rgb), 0.5);
+  pointer-events: none;
+}
+
+nav:has(a[href^="/chat/"]) a[href^="/chat/"]::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  z-index: 1;
+  width: 10px;
+  height: 10px;
+  box-sizing: border-box;
+  margin-top: -5px;
+  border: 2px solid var(--mc-turquesa);
+  border-radius: 50%;
+  background: var(--mc-grafito-2);
+  pointer-events: none;
+}
+
+nav:has(a[href^="/chat/"]) a[href^="/chat/"]:hover::before {
+  background: var(--mc-turquesa);
+}
+
+/* ---- Halo alrededor del hilo activo -------------------------------------- */
+nav:has(a[href^="/chat/"]) a[href^="/chat/"][aria-current="page"],
+nav:has(a[href^="/chat/"]) a[href^="/chat/"][data-active="true"],
+nav:has(a[href^="/chat/"]) a[href^="/chat/"][data-state="active"],
+nav:has(a[href^="/chat/"]) a[href^="/chat/"].metro-active {
+  background: rgba(var(--mc-turquesa-rgb), 0.09) !important;
+  box-shadow:
+    0 0 0 1px rgba(var(--mc-turquesa-rgb), 0.55),
+    0 0 20px rgba(var(--mc-turquesa-rgb), 0.28);
+}
+
+nav:has(a[href^="/chat/"]) a[href^="/chat/"][aria-current="page"]::before,
+nav:has(a[href^="/chat/"]) a[href^="/chat/"][data-active="true"]::before,
+nav:has(a[href^="/chat/"]) a[href^="/chat/"][data-state="active"]::before,
+nav:has(a[href^="/chat/"]) a[href^="/chat/"].metro-active::before {
+  background: var(--mc-turquesa);
+  box-shadow:
+    0 0 0 4px rgba(var(--mc-turquesa-rgb), 0.25),
+    0 0 12px rgba(var(--mc-turquesa-rgb), 0.8);
+}
+
+nav:has(a[href^="/chat/"]) a[href^="/chat/"][aria-current="page"]::after,
+nav:has(a[href^="/chat/"]) a[href^="/chat/"][data-active="true"]::after,
+nav:has(a[href^="/chat/"]) a[href^="/chat/"][data-state="active"]::after,
+nav:has(a[href^="/chat/"]) a[href^="/chat/"].metro-active::after {
+  background: var(--mc-turquesa);
+}
+
+/* ---- Cuadro de escritura como consola ------------------------------------ */
+/* El borde y el brillo se dibujan en una capa (::after) encima del cuadro,
+   sin tocar su caja: así no se duplica el borde ni se mueve nada. */
+fieldset:has([data-testid="chat-input"]) {
+  position: relative;
+}
+
+fieldset:has([data-testid="chat-input"])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 1px solid rgba(var(--mc-turquesa-rgb), 0.4);
+  border-radius: 10px;
+  box-shadow:
+    inset 0 1px 0 rgba(var(--mc-turquesa-rgb), 0.14),
+    0 0 26px rgba(var(--mc-turquesa-rgb), 0.07);
+  pointer-events: none;
+}
+
+fieldset:has([data-testid="chat-input"]):focus-within::after {
+  border-color: var(--mc-turquesa);
+  box-shadow:
+    inset 0 1px 0 rgba(var(--mc-turquesa-rgb), 0.25),
+    0 0 0 1px rgba(var(--mc-turquesa-rgb), 0.35),
+    0 0 30px rgba(var(--mc-turquesa-rgb), 0.2);
+}
+
+/* Etiqueta de consola sobre el borde superior. */
+fieldset:has([data-testid="chat-input"])::before {
+  content: "CONSOLA \25B8  LÍNEA DE MANDO";
+  position: absolute;
+  top: -8px;
+  left: 18px;
+  z-index: 2;
+  padding: 0 8px;
+  background: var(--mc-grafito-2);
+  color: var(--mc-turquesa);
+  font: 600 10px/16px var(--mc-mono);
+  letter-spacing: 0.14em;
+  pointer-events: none;
+}
+
+[data-testid="chat-input"] {
+  font-family: var(--mc-mono) !important;
+  caret-color: var(--mc-turquesa);
+}
+
+/* ---- 3. Botones: foco visible ------------------------------------------- */
+:focus-visible {
+  outline: 2px solid var(--mc-turquesa) !important;
+  outline-offset: 2px;
+}
+
+/* El cuadro de escritura ya brilla al enfocarlo: sin contorno extra dentro. */
+[data-testid="chat-input"]:focus-visible {
+  outline: none !important;
+}
+
+/* ---- Transiciones breves (solo si el sistema admite movimiento) ----------- */
+/* Fuera de este bloque no hay ninguna transición ni animación propia, así que
+   con "movimiento reducido" el tema es completamente estático. */
+@media (prefers-reduced-motion: no-preference) {
+  button,
+  [role="button"],
+  [role="menuitem"],
+  nav:has(a[href^="/chat/"]) a[href^="/chat/"] {
+    transition:
+      background-color var(--mc-ms) ease,
+      color var(--mc-ms) ease,
+      border-color var(--mc-ms) ease,
+      box-shadow var(--mc-ms) ease,
+      opacity var(--mc-ms) ease,
+      transform var(--mc-ms) ease;
+  }
+
+  nav:has(a[href^="/chat/"]) a[href^="/chat/"]::before {
+    transition:
+      background-color var(--mc-ms) ease,
+      box-shadow var(--mc-ms) ease;
+  }
+
+  fieldset:has([data-testid="chat-input"])::after {
+    transition:
+      border-color var(--mc-ms) ease,
+      box-shadow var(--mc-ms) ease;
+  }
+}
+
+/* Brillo al pasar el cursor: solo sombra, nada cambia de tamaño ni de sitio. */
+button:hover:not(:disabled),
+[role="button"]:hover:not([aria-disabled="true"]) {
+  box-shadow:
+    0 0 0 1px rgba(var(--mc-turquesa-rgb), 0.45),
+    0 0 14px rgba(var(--mc-turquesa-rgb), 0.18);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button,
+  [role="button"],
+  [role="menuitem"],
+  nav:has(a[href^="/chat/"]) a[href^="/chat/"],
+  nav:has(a[href^="/chat/"]) a[href^="/chat/"]::before,
+  fieldset:has([data-testid="chat-input"])::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

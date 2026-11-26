@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Metro Control para claude.ai",
+  "version": "0.1.0",
+  "description": "Tema visual local para claude.ai: sala de control ferroviaria futurista. Solo CSS, sin permisos ni scripts.",
+  "content_scripts": [
+    {
+      "matches": ["https://claude.ai/*"],
+      "css": ["metro.css"],
+      "run_at": "document_start"
+    }
+  ]
+}
